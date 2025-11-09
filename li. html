@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>میلاد شاپ — فروشگاه</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<style>
+/* Reset & base */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+html{scroll-behavior:smooth;}
+body{transition:background .5s,color .5s;overflow-x:hidden;background:linear-gradient(-45deg,#ff6b6b,#ff4757,#ffa502,#1e90ff);color:#222;}
+body.dark{background:linear-gradient(-45deg,#0f1724,#111827,#1f2937,#374151);color:#e6eef8;}
+#particles{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;}
+
+/* Header */
+header{position:sticky;top:0;z-index:10000;background:rgba(0,0,0,0.5);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:14px 20px;color:#fff;}
+.logo{font-weight:700;font-size:22px;cursor:pointer;}
+nav{display:flex;gap:14px;align-items:center;}
+nav a{color:#fff;text-decoration:none;padding:6px 8px;border-radius:6px;transition:all .15s;}
+nav a:hover{background:rgba(255,255,255,0.06);transform:translateY(-2px);}
+.user-panel{display:flex;align-items:center;gap:12px;position:relative;}
+.dropdown{position:absolute;top:42px;right:0;background:#fff;color:#222;min-width:170px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.25);display:none;flex-direction:column;overflow:hidden;}
+.dropdown a{padding:10px 12px;cursor:pointer;text-decoration:none;color:inherit;border-bottom:1px solid #eee;}
+.dropdown a:last-child{border-bottom:0;}
+.user-panel:hover .dropdown{display:flex;}
+.hamburger{display:none;cursor:pointer;font-size:20px;color:#fff;}
+.mode-toggle{cursor:pointer;padding:6px;border-radius:8px;background:rgba(255,255,255,0.06);}
+
+/* Layout blocks */
+.container{max-width:1100px;margin:38px auto;padding:0 18px;}
+.slider-container{position:relative;border-radius:14px;overflow:hidden;margin-bottom:22px;}
+.slider{display:flex;transition:all .6s ease;}
+.slider img{width:100%;min-width:100%;height:340px;object-fit:cover;opacity:0;transition:opacity .6s;}
+.slider img.active{opacity:1;}
+.slider-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.9);border:none;padding:10px;border-radius:50%;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.slider-btn:hover{transform:translateY(-50%) scale(1.05);}
+.prev{left:12px}.next{right:12px}
+
+/* Categories */
+.categories{display:flex;gap:12px;justify-content:center;margin:18px 0;flex-wrap:wrap;}
+.categories button{padding:10px 16px;border-radius:999px;border:0;background:rgba(255,255,255,0.92);cursor:pointer;font-weight:600;transition:transform .15s}
+.categories button:hover{transform:scale(1.05);background:#ff6b6b;color:#fff}
+
+/* Products */
+.products{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding-bottom:30px;}
+.product{width:220px;background:rgba(255,255,255,0.95);border-radius:12px;padding:12px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,0.12);transition:transform .25s,box-shadow .25s;opacity:0;transform:translateY(10px);}
+body.dark .product{background:rgba(255,255,255,0.06);box-shadow:0 8px 30px rgba(0,0,0,0.6);color:#e6eef8;}
+.product.show{opacity:1;transform:none;}
+.product img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px;}
+.product h3{font-size:16px;margin-bottom:6px;}
+.product p{font-size:13px;color:rgba(0,0,0,0.6);margin-bottom:8px;}
+body.dark .product p{color:rgba(230,238,248,0.8);}
+.price{font-weight:700;margin-bottom:8px;}
+.product button{background:#ff6b6b;border:0;color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;}
+.product button:hover{transform:scale(1.05)}
+
+/* Cart panel */
+.cart-panel{position:fixed;right:18px;top:70px;width:320px;background:#fff;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,0.25);z-index:9999;padding:12px;display:none;flex-direction:column;max-height:70vh;overflow:auto}
+body.dark .cart-panel{background:#0b1220;color:#e6eef8}
+.cart-panel h3{text-align:center;margin-bottom:10px}
+.cart-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 6px;border-radius:8px}
+.cart-item img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.cart-item .meta{flex:1;text-align:right}
+.cart-item button{background:#ef4444;border:0;color:#fff;padding:6px 8px;border-radius:8px;cursor:pointer}
+
+/* Footer */
+footer{margin-top:30px;background:rgba(0,0,0,0.75);color:#fff;padding:26px 0;text-align:center}
+.footer-socials{display:flex;gap:18px;justify-content:center;margin-bottom:8px}
+.footer-socials a{color:#fff;font-size:20px;text-decoration:none}
+
+/* Popup (login/register) */
+.popup{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:12000}
+.popup .card{background:#fff;padding:20px;border-radius:12px;width:320px;max-width:92%;}
+body.dark .popup .card{background:#081226;color:#e6eef8}
+.popup .card h3{text-align:center;margin-bottom:8px}
+.popup .card input{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ddd}
+.popup .card button{width:100%;padding:10px;border-radius:8px;border:0;background:#06b6d4;color:#fff;font-weight:700;cursor:pointer}
+.popup .close{position:absolute;top:18px;right:20px;color:#fff;cursor:pointer;font-size:22px}
+
+/* Responsive */
+@media(max-width:900px){
+  .slider img{height:220px}
+  .product{width:46%}
+  .hamburger{display:block}
+  nav{display:none}
+  .user-panel{gap:6px}
+}
+@media(max-width:520px){
+  .product{width:100%}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="hamburger"><i class="fa-solid fa-bars"></i></div>
+    <div class="logo">میلاد شاپ</div>
+  </div>
+
+  <nav>
+    <a href="#">خانه</a>
+    <a href="#products">محصولات</a>
+    <a href="#about">درباره ما</a>
+    <a href="#contact">تماس</a>
+  </nav>
+
+  <div class="user-panel">
+    <i class="fa-solid fa-user"></i>
+    <div class="dropdown">
+      <a id="login-btn">ورود</a>
+      <a id="register-btn">ثبت نام</a>
+      <a id="profile-btn">پروفایل من</a>
+      <a id="logout-btn">خروج</a>
+    </div>
+
+    <div style="position:relative">
+      <i class="fa-solid fa-cart-shopping" id="cart-icon" style="font-size:20px;cursor:pointer"></i>
+      <div style="position:absolute;top:-8px;right:-8px;background:#ef4444;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px" id="cart-count">0</div>
+    </div>
+
+    <div class="mode-toggle" id="mode-toggle" title="تغییر حالت"><i class="fa-solid fa-moon"></i></div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Slider -->
+  <section class="slider-container">
+    <div class="slider" id="slider">
+      <img src="https://s6.uupload.ir/files/x-1_2fii.jpg" alt="محصول 1" class="active"/>
+      <img src="https://s6.uupload.ir/files/sennheiser-hd-200-pro-1_tu3i.jpg" alt="محصول 2"/>
+      <img src="https://s6.uupload.ir/files/hja294pwadfbxodekrtyrcn0btoxcrakbhxi68wrsyjxgf7zwy_512x512x70_03fi.jpg" alt="محصول 3"/>
+      <img src="https://s6.uupload.ir/files/80t3cjbpb8yqhaatzquvq9lobowizpunztthjw1a_aqxq.jpg" alt="محصول 4"/>
+    </div>
+    <button class="slider-btn prev" aria-label="prev"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="slider-btn next" aria-label="next"><i class="fa-solid fa-chevron-right"></i></button>
+  </section>
+
+  <!-- Categories -->
+  <div class="categories" aria-hidden="false">
+    <button data-category="all">همه</button>
+    <button data-category="clothes">لباس</button>
+    <button data-category="electronics">الکترونیک</button>
+    <button data-category="accessories">لوازم جانبی</button>
+  </div>
+
+  <!-- Products -->
+  <section id="products" class="products">
+    <!-- Product 1 -->
+    <article class="product" data-category="clothes">
+      <div class="tooltip">تی‌شرت با کیفیت و رنگ جذاب</div>
+      <img src="https://s6.uupload.ir/files/x-1_2fii.jpg" alt="تی‌شرت قرمز"/>
+      <h3>تی‌شرت قرمز</h3>
+      <p>تی‌شرت نخی با چاپ مقاوم</p>
+      <div class="price">10000</div>
+      <button class="add-to-cart">افزودن به سبد</button>
+    </article>
+
+    <!-- Product 2 -->
+    <article class="product" data-category="electronics">
+      <div class="tooltip">صدای شفاف و بیس قدرتمند</div>
+      <img src="https://s6.uupload.ir/files/sennheiser-hd-200-pro-1_tu3i.jpg" alt="هدفون"/>
+      <h3>هدفون حرفه‌ای</h3>
+      <p>هدفون استودیویی با کیفیت</p>
+      <div class="price">150000</div>
+      <button class="add-to-cart">افزودن به سبد</button>
+    </article>
+
+    <!-- Product 3 -->
+    <article class="product" data-category="accessories">
+      <div class="tooltip">طراحی شیک و محافظت کامل</div>
+      <img src="https://s6.uupload.ir/files/hja294pwadfbxodekrtyrcn0btoxcrakbhxi68wrsyjxgf7zwy_512x512x70_03fi.jpg" alt="عینک آفتابی"/>
+      <h3>عینک آفتابی</h3>
+      <p>قاب سبک و لنز UV</p>
+      <div class="price">50000</div>
+      <button class="add-to-cart">افزودن به سبد</button>
+    </article>
+
+    <!-- Product 4 -->
+    <article class="product" data-category="clothes">
+      <div class="tooltip">گرم و سبک برای زمستان</div>
+      <img src="https://s6.uupload.ir/files/80t3cjbpb8yqhaatzquvq9lobowizpunztthjw1a_aqxq.jpg" alt="کاپشن"/>
+      <h3>کاپشن زمستانی</h3>
+      <p>پرزگیری کم و عایق حرارتی</p>
+      <div class="price">250000</div>
+      <button class="add-to-cart">افزودن به سبد</button>
+    </article>
+  </section>
+</main>
+
+<!-- Cart Panel -->
+<div class="cart-panel" id="cart-panel" aria-hidden="true">
+  <h3>سبد خرید شما</h3>
+  <div id="cart-items"></div>
+  <div style="text-align:center;margin-top:8px;font-weight:700" id="cart-total">جمع کل: 0 تومان</div>
+</div>
+
+<!-- Login/Register Popups -->
+<div class="popup" id="login-popup">
+  <div class="card">
+    <h3>ورود</h3>
+    <input id="login-username" placeholder="نام کاربری"/>
+    <input id="login-password" placeholder="رمز عبور" type="password"/>
+    <button id="login-submit">ورود</button>
+  </div>
+  <div class="close" title="بستن" onclick="closePopup('login-popup')">×</div>
+</div>
+
+<div class="popup" id="register-popup">
+  <div class="card">
+    <h3>ثبت نام</h3>
+    <input id="register-username" placeholder="نام کاربری"/>
+    <input id="register-password" placeholder="رمز عبور" type="password"/>
+    <button id="register-submit">ثبت نام</button>
+  </div>
+  <div class="close" title="بستن" onclick="closePopup('register-popup')">×</div>
+</div>
+
+<!-- Footer -->
+<footer id="contact">
+  <div class="footer-container">
+    <div class="footer-logo">میلاد شاپ</div>
+    <div class="footer-socials">
+      <a href="https://instagram.com/id_Milad_021" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://wa.me/09388916741" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="https://t.me/Milad_2x" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i></a>
+    </div>
+    <div class="footer-text">© 2025 میلاد شاپ — تمامی حقوق محفوظ است</div>
+  </div>
+</footer>
+
+<script>
+/* ---------- Particles (lightweight) ---------- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){canvas.width = innerWidth; canvas.height = innerHeight;}
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+const parts = [];
+class Part{constructor(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.r=Math.random()*2+0.5;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;} update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=canvas.width; if(this.x>canvas.width)this.x=0; if(this.y<0)this.y=canvas.height; if(this.y>canvas.height)this.y=0;} draw(){ctx.fillStyle='rgba(255,255,255,0.6)';ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fill();}}
+for(let i=0;i<120;i++)parts.push(new Part());
+function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);for(const p of parts){p.update();p.draw()}requestAnimationFrame(anim)}
+anim();
+
+/* ---------- Slider ---------- */
+const slider = document.getElementById('slider');
+const slideImgs = slider.querySelectorAll('img');
+let slideIndex = 0;
+function showSlide(i){
+  slideImgs.forEach((im,idx)=>im.classList.toggle('active', idx===i));
+}
+document.querySelector('.next').addEventListener('click', ()=>{slideIndex=(slideIndex+1)%slideImgs.length; showSlide(slideIndex)});
+document.querySelector('.prev').addEventListener('click', ()=>{slideIndex=(slideIndex-1+slideImgs.length)%slideImgs.length; showSlide(slideIndex)});
+setInterval(()=>{slideIndex=(slideIndex+1)%slideImgs.length; showSlide(slideIndex)},4000);
+
+/* ---------- Product entry animation ---------- */
+const products = document.querySelectorAll('.product');
+window.addEventListener('load', ()=>{products.forEach((p,i)=>setTimeout(()=>p.classList.add('show'), i*160));});
+
+/* ---------- Filter buttons ---------- */
+document.querySelectorAll('.categories button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const cat = btn.dataset.category;
+    products.forEach(p=>{
+      if(cat==='all' || p.dataset.category===cat){ p.style.display='block'; setTimeout(()=>p.classList.add('show'),50);}
+      else{ p.style.display='none'; p.classList.remove('show'); }
+    });
+  });
+});
+
+/* ---------- CART (full) ---------- */
+let cart = []; // items: {id,name,price,img,qty}
+const cartIcon = document.getElementById('cart-icon');
+const cartPanel = document.getElementById('cart-panel');
+const cartItemsEl = document.getElementById('cart-items');
+const cartCountEl = document.getElementById('cart-count');
+const cartTotalEl = document.getElementById('cart-total');
+
+function formatPrice(n){ return n.toLocaleString('fa-IR'); }
+
+function renderCart(){
+  cartItemsEl.innerHTML = '';
+  let total = 0;
+  cart.forEach((it, idx)=>{
+    total += it.price * it.qty;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <img src="${it.img}" alt="${it.name}" />
+      <div class="meta">
+        <div style="font-weight:700">${it.name}</div>
+        <div style="font-size:13px;color:rgba(0,0,0,0.6)">${formatPrice(it.price)} تومان × ${it.qty}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <button data-idx="${idx}" class="remove-btn">حذف</button>
+        <div style="display:flex;gap:6px">
+          <button data-idx="${idx}" class="qty-decrease" style="background:#ddd;padding:6px;border-radius:6px">-</button>
+          <div style="padding:6px 8px;border-radius:6px;background:#f3f4f6">${it.qty}</div>
+          <button data-idx="${idx}" class="qty-increase" style="background:#ddd;padding:6px;border-radius:6px">+</button>
+        </div>
+      </div>
+    `;
+    cartItemsEl.appendChild(div);
+  });
+  cartCountEl.innerText = cart.reduce((s,i)=>s+i.qty,0);
+  cartTotalEl.innerText = 'جمع کل: ' + formatPrice(total) + ' تومان';
+  // attach listeners
+  cartItemsEl.querySelectorAll('.remove-btn').forEach(btn=>btn.addEventListener('click', e=>{
+    const i = +e.target.dataset.idx; cart.splice(i,1); renderCart();
+  }));
+  cartItemsEl.querySelectorAll('.qty-increase').forEach(btn=>btn.addEventListener('click', e=>{
+    const i = +e.target.dataset.idx; cart[i].qty++; renderCart();
+  }));
+  cartItemsEl.querySelectorAll('.qty-decrease').forEach(btn=>btn.addEventListener('click', e=>{
+    const i = +e.target.dataset.idx; if(cart[i].qty>1) cart[i].qty--; else cart.splice(i,1); renderCart();
+  }));
+}
+
+/* Add to cart handler (delegation) */
+document.addEventListener('click', e=>{
+  if(e.target.classList.contains('add-to-cart')){
+    const card = e.target.closest('.product');
+    const name = card.querySelector('h3').innerText.trim();
+    const price = parseInt(card.querySelector('.price').innerText.replace(/,/g,'')) || 0;
+    const img = card.querySelector('img').src;
+    // check if in cart
+    const idx = cart.findIndex(it=>it.name===name && it.price===price);
+    if(idx>=0) cart[idx].qty++;
+    else cart.push({name,price,img,qty:1});
+    renderCart();
+    cartPanel.style.display = 'flex';
+  }
+});
+
+/* toggle cart panel */
+cartIcon.addEventListener('click', ()=>{
+  cartPanel.style.display = cartPanel.style.display==='flex' ? 'none' : 'flex';
+});
+/* close cart when clicking outside */
+document.addEventListener('click', e=>{
+  if(!cartPanel.contains(e.target) && e.target!==cartIcon) {
+    // keep it open only if clicked on cart icon
+    // cartPanel.style.display = 'none';
+  }
+});
+
+/* ---------- Login / Register (simple, client-side) ---------- */
+let currentUser = null;
+const profileBtn = document.getElementById('profile-btn');
+function openPopup(id){document.getElementById(id).style.display='flex'}
+function closePopup(id){document.getElementById(id).style.display='none'}
+
+document.getElementById('login-btn').addEventListener('click', ()=>openPopup('login-popup'));
+document.getElementById('register-btn').addEventListener('click', ()=>openPopup('register-popup'));
+document.getElementById('login-submit').addEventListener('click', ()=>{
+  const u = document.getElementById('login-username').value.trim() || 'کاربر تست';
+  currentUser = u;
+  profileBtn.innerText = currentUser;
+  closePopup('login-popup');
+  alert('خوش آمدید، ' + currentUser + '!');
+});
+document.getElementById('register-submit').addEventListener('click', ()=>{
+  const u = document.getElementById('register-username').value.trim() || 'کاربر جدید';
+  currentUser = u;
+  profileBtn.innerText = currentUser;
+  closePopup('register-popup');
+  alert('ثبت نام انجام شد. خوش آمدی، ' + currentUser + '!');
+});
+document.getElementById('logout-btn').addEventListener('click', ()=>{
+  currentUser = null;
+  profileBtn.innerText = 'پروفایل من';
+  alert('شما از حساب خارج شدید.');
+});
+profileBtn.addEventListener('click', ()=> {
+  if(currentUser) alert('نمایش پروفایل: ' + currentUser);
+  else alert('شما وارد نشده‌اید. لطفاً وارد شوید یا ثبت‌نام کنید.');
+});
+
+/* utility: close popups on background click */
+document.querySelectorAll('.popup').forEach(pop => {
+  pop.addEventListener('click', (e) => {
+    if(e.target === pop) pop.style.display = 'none';
+  });
+});
+
+/* ---------- Mode toggle ---------- */
+const modeToggle = document.getElementById('mode-toggle');
+modeToggle.addEventListener('click', ()=>{
+  document.body.classList.toggle('dark');
+});
+
+/* ---------- Hamburger (mobile) ---------- */
+document.querySelector('.hamburger').addEventListener('click', ()=>{
+  const nav = document.querySelector('nav');
+  nav.style.display = nav.style.display==='flex' ? 'none' : 'flex';
+});
+
+/* ---------- Accessibility / small helpers ---------- */
+/* prevent selecting text on double click of buttons */
+document.querySelectorAll('button').forEach(b=>b.addEventListener('mousedown', e=>e.preventDefault()));
+</script>
+</body>
+</html>
